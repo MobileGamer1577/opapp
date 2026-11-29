@@ -48,6 +48,12 @@
 //      Container+Material+InkWell für einen echten Tap-Ripple-Effekt
 //      – gleiches Muster wie _ShardItemCard in shards_screen.dart.
 //      Inhalt (Punkt, Text, Chevron) bleibt inhaltlich unverändert.
+//
+//  ÄNDERUNGEN (Erfolge-Update):
+//    - Untertitel der Kachel "Tools & Hilfe": "Rechner • Commands •
+//      Regelwerk" → "Rechner • Erfolge • Regelwerk", da die Server
+//      Commands aus "Tools & Hilfe" entfernt wurden und dort jetzt der
+//      Erfolge-Tracker zu finden ist. Sonst keine Änderung.
 // ═══════════════════════════════════════════════════════════════
 
 import 'package:flutter/material.dart';
@@ -191,11 +197,14 @@ class DashboardScreen extends ConsumerWidget {
               // → "Tools & Hilfe", da dort jetzt auch der neue
               // Wertstoff-Rechner zu finden ist. Ziel-Screen
               // unverändert (help_screen.dart, AppRoutes.help).
+              // ✅ Erfolge-Update: "Commands" im Untertitel durch
+              // "Erfolge" ersetzt (Server Commands gibt es dort nicht
+              // mehr).
               _FeatureCard(
                 icon:     Icons.help_rounded,
                 color:    AppColors.sectionHelp,
                 title:    'Tools & Hilfe',
-                subtitle: 'Rechner \u2022 Commands \u2022 Regelwerk',
+                subtitle: 'Rechner \u2022 Erfolge \u2022 Regelwerk',
                 onTap:    () => context.push(AppRoutes.help),
               ),
             ],
