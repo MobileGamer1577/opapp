@@ -1,16 +1,13 @@
 // ═══════════════════════════════════════════════════════════════
 //  settings_screen.dart – Einstellungen
 //
-//  ✅ HIER ÄNDERN: Echte Funktionalität pro Punkt ergänzen
 //  ✅ HIER ÄNDERN: Neue Einstellungs-Karten hinzufügen
 //  ❌ NICHT ÄNDERN: Card-/Listenaufbau (_SettingsCard)
 //
-//  STATUS: "Über", "Erscheinungsbild" und "Dienstverfügbarkeit" sind
-//  fertig implementiert. "Konto" zeigt weiterhin nur einen Hinweis-
-//  SnackBar an. Sobald ein Bereich fertig implementiert ist, einfach
-//  den onTap der jeweiligen _SettingsCard unten ersetzen – z.B. durch
-//  context.push(AppRoutes.account) (Route dann in app_router.dart
-//  ergänzen) oder direkt durch eine Aktion.
+//  STATUS: "Konto", "Über", "Erscheinungsbild" und "Dienstverfügbarkeit"
+//  sind fertig implementiert. Neue Bereiche: eine weitere _SettingsCard
+//  ergänzen und per context.push(AppRoutes.xyz) auf einen Screen
+//  verweisen (Route dann in app_router.dart ergänzen).
 //
 //  ÄNDERUNGEN (Einstellungen-Update):
 //    - "Über"-Karte öffnet AboutScreen (AppRoutes.about)
@@ -43,6 +40,13 @@
 //      Überblickssatz statt eines Live-Werts.
 //    - Dadurch wird numberFormatProvider hier nicht mehr gebraucht →
 //      SettingsScreen ist jetzt StatelessWidget statt ConsumerWidget.
+//
+//  ÄNDERUNGEN (Erfolge-Update):
+//    - "Konto" ist jetzt AKTIV: öffnet den Screen "Minecraft verbinden
+//      (OPAPP Mod)" (AppRoutes.account, siehe account_screen.dart).
+//      Beschreibung angepasst. Der Platzhalter (_showPlaceholder samt
+//      "Diese Funktion ist noch nicht verfügbar.") wird nirgends mehr
+//      gebraucht und ist entfernt.
 // ═══════════════════════════════════════════════════════════════
 
 import 'package:flutter/material.dart';
@@ -63,12 +67,14 @@ class SettingsScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // ✅ Konto: Minecraft-Verknüpfung (OPAPP Mod) für das
+            // Erfolge-Tracking.
             _SettingsCard(
               icon: Icons.person_outline,
               title: 'Konto',
-              description: 'Account-Verknüpfung & Profil.',
+              description: 'Minecraft verbinden (OPAPP Mod).',
               color: AppColors.accent,
-              onTap: () => _showPlaceholder(context),
+              onTap: () => context.push(AppRoutes.account),
             ),
             const SizedBox(height: 12),
             // ✅ Eigener Screen – fester Überblickssatz statt eines
@@ -99,35 +105,6 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => context.push(AppRoutes.about),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  // ✅ HIER ÄNDERN: Sobald ein Bereich implementiert ist, den
-  // jeweiligen onTap der _SettingsCard oben ersetzen.
-  void _showPlaceholder(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: const [
-            Icon(Icons.construction_rounded, color: AppColors.warning, size: 20),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Diese Funktion ist noch nicht verfügbar.',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-        duration: const Duration(seconds: 2),
-        backgroundColor: AppColors.darkCardElevated,
-        behavior: SnackBarBehavior.floating,
-        elevation: 6,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: AppColors.warning.withOpacity(0.35)),
         ),
       ),
     );
