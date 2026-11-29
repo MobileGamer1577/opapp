@@ -56,6 +56,21 @@
 //    - Neue Route AppRoutes.itemDatabase → ItemDatabaseScreen
 //      (Item-Datenbank mit BETA-Badge, erreichbar über "Tools & Hilfe",
 //      direkt unter dem Fischerei-Logbuch)
+//
+//  ÄNDERUNGEN (Erfolge-Update):
+//    - NEU: AppRoutes.account → AccountScreen ("Minecraft verbinden",
+//      erreichbar über Einstellungen → Konto)
+//    - NEU: AppRoutes.achievements → AchievementsScreen (Erfolge-
+//      Tracker, erreichbar über "Tools & Hilfe")
+//    - NEU: AppRoutes.achievementCategory/:name →
+//      AchievementCategoryScreen (Erfolge einer Kategorie). Pfad bitte
+//      über AppRoutes.achievementCategoryPath(name) bauen.
+//    - ENTFERNT: AppRoutes.commands + Import/Route von CommandsScreen.
+//      "Server Commands" und "Restriktionen" gibt es unter "Tools &
+//      Hilfe" nicht mehr (die Infos übernimmt künftig eine integrierte
+//      KI). Die Dateien lib/screens/commands_screen.dart,
+//      lib/help/command_model.dart und lib/help/commands_data.dart
+//      werden nicht mehr gebraucht und können gelöscht werden.
 // ═══════════════════════════════════════════════════════════════
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +83,6 @@ import '../screens/market_item_screen.dart';
 import '../screens/auctions_screen.dart';
 import '../screens/shards_screen.dart';
 import '../screens/help_screen.dart';
-import '../screens/commands_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/appearance_screen.dart';
@@ -78,6 +92,9 @@ import '../screens/shard_calculator_screen.dart';
 import '../screens/mobdex_screen.dart';
 import '../screens/fish_log_screen.dart';
 import '../screens/item_database_screen.dart';
+import '../screens/account_screen.dart';
+import '../screens/achievements_screen.dart';
+import '../screens/achievement_category_screen.dart';
 // ← Neue Screen-Imports hier hinzufügen
 
 // ── Route-Namen als Konstanten ────────────────────────────────
@@ -89,7 +106,6 @@ abstract class AppRoutes {
   static const auctions = '/auctions';
   static const shards = '/shards';
   static const help = '/help';
-  static const commands = '/commands';
   static const settings = '/settings';
   static const about = '/about';
   static const appearance = '/appearance';
@@ -99,6 +115,9 @@ abstract class AppRoutes {
   static const mobdex = '/mobdex';
   static const fishLog = '/fish-log';
   static const itemDatabase = '/item-database';
+  static const account = '/account';
+  static const achievements = '/achievements';
+  static const achievementCategory = '/achievements/category';
   // ← Neue Route hier ergänzen
 
   /// Pfad zur Markt-Liste, optional mit vorausgewählter Kategorie
@@ -115,6 +134,10 @@ abstract class AppRoutes {
   /// "DIAMOND_BLOCK").
   static String marketItemPath(String material) =>
       '$marketItem/${Uri.encodeComponent(material)}';
+
+  /// Pfad zu den Erfolgen einer Kategorie (Name, z.B. "Miner").
+  static String achievementCategoryPath(String name) =>
+      '$achievementCategory/${Uri.encodeComponent(name)}';
 }
 
 // ── Router Provider ───────────────────────────────────────────
@@ -159,10 +182,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const HelpScreen(),
       ),
       GoRoute(
-        path: AppRoutes.commands,
-        builder: (_, __) => const CommandsScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.settings,
         builder: (_, __) => const SettingsScreen(),
       ),
@@ -197,6 +216,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.itemDatabase,
         builder: (_, __) => const ItemDatabaseScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.account,
+        builder: (_, __) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.achievements,
+        builder: (_, __) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.achievementCategory}/:name',
+        builder: (_, state) => AchievementCategoryScreen(
+          categoryName: state.pathParameters['name'] ?? '',
+        ),
       ),
       // ← Neue GoRoute hier ergänzen, z.B.:
       // GoRoute(
