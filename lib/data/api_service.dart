@@ -20,6 +20,13 @@
 //      siehe ApiConstants.supabaseHeaders). Ohne Angabe verhält sich
 //      get() exakt wie bisher – alle bestehenden Aufrufer bleiben
 //      unverändert.
+//
+//  ÄNDERUNGEN (Erfolge-Update):
+//    - NEU: post() – JSON-POST mit optionalem Body und zusätzlichen
+//      Headern. Gleiche Fehlerbehandlung wie get() (HTTP ≠ 200 →
+//      ServerException, kein Netz → NetworkException, …). Wird für das
+//      Erzeugen des Verknüpfungscodes, das Trennen und das manuelle
+//      Abhaken von Erfolgen gebraucht.
 // ═══════════════════════════════════════════════════════════════
 
 import 'dart:async' as async;
@@ -85,6 +92,43 @@ class ApiService {
     } on http.ClientException {
       // Mobile: kein Internet / DNS-Fehler.
       // Web:    deckt zusätzlich CORS-Blockaden ab.
+      throw const NetworkException();
+    } on async.TimeoutException {
+      throw const TimeoutException();
+    } on FormatException {
+      throw const ParseException();
+    }
+  }
+
+  /// POST-Request mit JSON-Body (optional) → gibt geparste JSON-Daten
+  /// zurück. [headers] werden zu den Standard-Headern hinzugefügt.
+  /// Wirft [ApiException]-Unterklassen bei Fehlern (wie [get]).
+  Future<dynamic> post(
+    String url, {
+    Map<String, String>? headers,
+    Object? body,
+  }) async {
+    try {
+      final uri = Uri.parse(url);
+      final response = await _client
+          .post(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'User-Agent': 'OPAPP/1.0',
+              ...?headers,
+            },
+            body: body == null ? null : jsonEncode(body),
+          )
+          .timeout(ApiConstants.receiveTimeout);
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      } else {
+        throw ServerException(response.statusCode);
+      }
+    } on http.ClientException {
       throw const NetworkException();
     } on async.TimeoutException {
       throw const TimeoutException();
