@@ -58,6 +58,15 @@
 //    - Es wird nur der apikey-Header gesendet (kein Authorization:
 //      Bearer) – bei den neuen Publishable-Keys ist das der
 //      vorgesehene Weg, der Key ist kein JWT.
+//
+//  ÄNDERUNGEN (Erfolge-Update):
+//    - NEU: linkCreate / linkStatus / linkUnlink / achievementsUrl() /
+//      achievementsManual – Erfolge-Tracking im eigenen opapp-api
+//      Backend (siehe src/achievements.js im Worker-Repo). Alle diese
+//      Aufrufe identifizieren das Gerät über den Header
+//      deviceIdHeader (X-Device-Id), NICHT über einen Login.
+//    - Die App spricht nie direkt mit den Supabase-Tabellen der
+//      Erfolge, sondern immer über den Worker.
 // ═══════════════════════════════════════════════════════════════
 
 class ApiConstants {
@@ -95,7 +104,8 @@ class ApiConstants {
   // Status-Update) – deckt inzwischen mehr als nur Shard-Kurse ab.
   // Pollt selbstständig per Cron die OPSUCHT-API + mc-api.io und
   // speichert Allzeithoch, Kursverlauf, Tages-Peak und den Spieler-
-  // Rekord – die App ruft hier NUR lesend ab, schreibt niemals selbst.
+  // Rekord – die App ruft hier NUR lesend ab, schreibt niemals selbst
+  // (Ausnahme: die Erfolge-Routen weiter unten, die brauchen POST).
   static const String _backendBaseUrl = 'https://opapp-api.px32.workers.dev';
 
   /// GET → Liste aller Allzeithochs, siehe ShardAllTimeHigh.fromJson
@@ -114,6 +124,31 @@ class ApiConstants {
   /// siehe berlinDateString() im Worker) + Zeitpunkt. Gleiches JSON-
   /// Format wie serverPeak – ServerPeak.fromJson passt für beide.
   static const String serverPeakToday = '$_backendBaseUrl/server/peak/today';
+
+  // ── Erfolge-Tracking (eigenes Backend, Supabase dahinter) ──
+  // ✅ NEU (Erfolge-Update): Das Gerät wird über den Header
+  // X-Device-Id erkannt (zufällige UUID, lokal gespeichert, siehe
+  // device_id_repository.dart) – kein Login nötig.
+
+  /// Header-Name für die Geräte-ID.
+  static const String deviceIdHeader = 'X-Device-Id';
+
+  /// POST {device_id} → { code, expires_at } – 6-stelliger Code für /opapp link.
+  static const String linkCreate = '$_backendBaseUrl/api/link/create';
+
+  /// GET → { linked, mc_name, linked_at, last_sync_at }
+  static const String linkStatus = '$_backendBaseUrl/api/link/status';
+
+  /// POST → { ok } – Verbindung zur Mod trennen (Fortschritt bleibt erhalten).
+  static const String linkUnlink = '$_backendBaseUrl/api/link/unlink';
+
+  /// GET → Katalog + eigener Fortschritt, siehe Achievement.fromJson.
+  /// [menu] ist die Menü-Kennung ("erfolge", später "jobs" …).
+  static String achievementsUrl({String menu = 'erfolge'}) =>
+      '$_backendBaseUrl/api/achievements?menu=${Uri.encodeQueryComponent(menu)}';
+
+  /// POST {id, done} → { ok } – manuelles Abhaken (für Nutzer ohne Mod).
+  static const String achievementsManual = '$_backendBaseUrl/api/achievements/manual';
 
   // ── Item-Datenbank (Supabase, BETA) ────────────────────────
   // ✅ HIER ÄNDERN: Project URL / Publishable Key, falls sich das
